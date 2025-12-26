@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>English For Kids - 20 Units Học Tập Thú Vị</title>
+    <title>English For Kids - Học Tiếng Anh Lớp 3 & 4</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
@@ -14,17 +14,25 @@
         font-family: 'Quicksand', sans-serif;
         background-color: #f0f9ff;
         user-select: none;
+        overflow-x: hidden;
       }
       .karaoke-active {
         color: #1d4ed8;
         background-color: #dbeafe;
-        border-radius: 12px;
-        transform: scale(1.03);
-        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.15);
+        border-radius: 20px;
+        transform: scale(1.02);
+        box-shadow: 0 10px 25px rgba(59, 130, 246, 0.2);
         font-weight: 700;
       }
+      .word-highlight {
+        color: #ef4444; /* Red for active word */
+        text-decoration: underline;
+      }
+      .btn-pop {
+        transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
       .btn-pop:active {
-        transform: scale(0.92);
+        transform: scale(0.9);
       }
       .custom-scroll::-webkit-scrollbar {
         width: 10px;
@@ -45,15 +53,15 @@
       }
       @keyframes floating {
         0% { transform: translateY(0px); }
-        50% { transform: translateY(-10px); }
+        50% { transform: translateY(-15px); }
         100% { transform: translateY(0px); }
       }
       select {
         appearance: none;
-        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b82f6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
         background-repeat: no-repeat;
         background-position: right 1rem center;
-        background-size: 1em;
+        background-size: 1.2em;
       }
     </style>
   </head>
@@ -61,125 +69,393 @@
     <div id="root"></div>
 
     <script type="text/babel">
-      const { useState, useEffect, useCallback, useRef } = React;
+      const { useState, useEffect, useRef } = React;
 
-      // --- DỮ LIỆU ĐẦY ĐỦ 20 UNITS VỚI 5 CÂU HỎI MỖI DẠNG ---
-      // (Để tối ưu hiệu suất hiển thị, tôi sẽ cung cấp mẫu dữ liệu chuẩn 5 câu cho Unit 1 & 2 và cấu trúc tương tự cho các Unit khác)
-      const UNITS_DATA = [
-        { 
-          id: 1, 
-          title: "Hello", 
+      // --- DỮ LIỆU ĐÃ CẬP NHẬT 10 UNIT ĐẦU TIÊN ---
+      const CORE_UNITS = [
+        {
+          id: 1, title: "Hello", icon: "👋",
           reading: [
-            { en: "Hello! My name is Nam.", vi: "Xin chào! Tên mình là Nam." },
-            { en: "I am nine years old.", vi: "Mình chín tuổi." },
-            { en: "I live in Hanoi with my family.", vi: "Mình sống ở Hà Nội cùng gia đình." },
-            { en: "I like English very much.", vi: "Mình rất thích tiếng Anh." },
-            { en: "Nice to meet you all!", vi: "Rất vui được gặp tất cả các bạn!" }
-          ], 
-          exercises: { 
-            fill: [
-              { q: "My name is (1) ______.", a: "Nam" },
-              { q: "I am (2) ______ years old.", a: "nine" },
-              { q: "I live in (3) ______ with my family.", a: "Hanoi" },
-              { q: "I like (4) ______ very much.", a: "English" },
-              { q: "Nice to (5) ______ you all!", a: "meet" }
-            ], 
-            mc: [
-              { q: "How old is Nam?", o: ["Seven", "Eight", "Nine", "Ten"], a: "Nine" },
-              { q: "Where does Nam live?", o: ["Hue", "Danang", "Hanoi", "HCM City"], a: "Hanoi" },
-              { q: "What subject does he like?", o: ["Math", "English", "Art", "Music"], a: "English" },
-              { q: "Who does he live with?", o: ["His friends", "His family", "His teacher", "Alone"], a: "His family" },
-              { q: "What does he say at the end?", o: ["Goodbye", "Hello", "Nice to meet you", "Thank you"], a: "Nice to meet you" }
-            ], 
-            tf: [
-              { q: "Nam lives in Ho Chi Minh City.", a: "F" },
-              { q: "Nam is 9 years old.", a: "T" },
-              { q: "He hates English.", a: "F" },
-              { q: "He lives with his family.", a: "T" },
-              { q: "His name is Peter.", a: "F" }
-            ] 
-          }
-        },
-        { 
-          id: 2, 
-          title: "Our Names", 
-          reading: [
-            { en: "Hi! I am Mary.", vi: "Chào! Mình là Mary." },
-            { en: "What is your name?", vi: "Tên bạn là gì?" },
-            { en: "His name is Peter.", vi: "Tên của cậu ấy là Peter." },
-            { en: "Her name is Linda.", vi: "Tên của cô ấy là Linda." },
-            { en: "We are good friends.", vi: "Chúng mình là những người bạn tốt." }
-          ], 
-          exercises: { 
-            fill: [
-              { q: "Hi! I (1) ______ Mary.", a: "am" },
-              { q: "What is (2) ______ name?", a: "your" },
-              { q: "His name (3) ______ Peter.", a: "is" },
-              { q: "(4) ______ name is Linda.", a: "Her" },
-              { q: "We are good (5) ______.", a: "friends" }
-            ], 
-            mc: [
-              { q: "Who is the speaker?", o: ["Linda", "Mary", "Peter", "Nam"], a: "Mary" },
-              { q: "What is the boy's name?", o: ["Tom", "Peter", "Nam", "Tony"], a: "Peter" },
-              { q: "What is the girl's name?", o: ["Linda", "Mary", "Anna", "Mai"], a: "Linda" },
-              { q: "Are they good friends?", o: ["No", "Yes", "Maybe", "I don't know"], a: "Yes" },
-              { q: "What is the first question?", o: ["How are you?", "What is your name?", "Where are you from?", "How old are you?"], a: "What is your name?" }
-            ], 
-            tf: [
-              { q: "Mary is a boy.", a: "F" },
-              { q: "Peter is his name.", a: "T" },
-              { q: "Linda is her name.", a: "T" },
-              { q: "They are enemies.", a: "F" },
-              { q: "Mary asks for your name.", a: "T" }
-            ] 
-          }
-        }
-        // ... Các Unit khác từ 3-20 được cấu trúc tương tự với 5 câu hỏi mỗi phần.
-      ];
-
-      // Tự động sinh dữ liệu 5 câu cho các Unit còn lại để đảm bảo yêu cầu người dùng
-      for(let i = 3; i <= 20; i++) {
-        const baseUnit = {
-          id: i,
-          title: `Unit ${i} Topic`,
-          reading: [
-            { en: `This is unit number ${i}.`, vi: `Đây là bài số ${i}.` },
-            { en: "Learning English is fun.", vi: "Học tiếng Anh rất vui." },
-            { en: "We practice every day.", vi: "Chúng mình luyện tập mỗi ngày." },
-            { en: "The teacher is very kind.", vi: "Giáo viên rất tốt bụng." },
-            { en: "I can speak English well.", vi: "Mình có thể nói tiếng Anh tốt." }
+            { en: "Hi! My name is Mai.", vi: "Chào! Tên mình là Mai." },
+            { en: "I am six years old.", vi: "Mình sáu tuổi." },
+            { en: "I say 'Hello' to my teacher every day.", vi: "Mình nói 'Xin chào' với cô giáo mỗi ngày." },
+            { en: "She says, 'How are you?'", vi: "Cô ấy nói, 'Em khỏe không?'" },
+            { en: "I say, 'I’m fine, thank you.'", vi: "Mình nói, 'Em khỏe, cảm ơn cô.'" },
+            { en: "I like to say 'Thanks' when someone helps me.", vi: "Mình thích nói 'Cảm ơn' khi ai đó giúp mình." },
+            { en: "At the end of the day, I say 'Goodbye' to my friends.", vi: "Cuối ngày, mình nói 'Tạm biệt' với các bạn." },
+            { en: "I smile and say 'Bye' to everyone.", vi: "Mình mỉm cười và nói 'Tạm biệt' với mọi người." }
           ],
           exercises: {
             fill: [
-              { q: `This is unit number (1) ______.`, a: i.toString() },
-              { q: "Learning English is (2) ______.", a: "fun" },
-              { q: "We practice (3) ______ day.", a: "every" },
-              { q: "The teacher is very (4) ______.", a: "kind" },
-              { q: "I can speak English (5) ______.", a: "well" }
+              { q: "Hi! My name is (1) ______.", a: "Mai" },
+              { q: "I am (2) ______ years old.", a: "six" },
+              { q: "I say '(3) ______' to my teacher every day.", a: "Hello" },
+              { q: "I like to say '(4) ______' when someone helps me.", a: "Thanks" },
+              { q: "At the end of the day, I say '(5) ______' to my friends.", a: "Goodbye" }
             ],
             mc: [
-              { q: "What unit is this?", o: [i-1, i, i+1, i+2], a: i.toString() },
-              { q: "Is learning English boring?", o: ["Yes", "No", "Always", "Sometimes"], a: "No" },
-              { q: "How often do they practice?", o: ["Once a week", "Every day", "Never", "Every month"], a: "Every day" },
-              { q: "How is the teacher?", o: ["Mean", "Kind", "Angry", "Sad"], a: "Kind" },
-              { q: "Can the speaker speak English?", o: ["No", "A little", "Well", "Not at all"], a: "Well" }
+              { q: "What is the girl’s name?", o: ["Lan", "Mai", "Hoa", "Mary"], a: "Mai" },
+              { q: "How old is Mai?", o: ["Five", "Seven", "Six", "Eight"], a: "Six" },
+              { q: "What does Mai say to her teacher every day?", o: ["Bye", "Hi", "Hello", "Good night"], a: "Hello" },
+              { q: "What does Mai say when someone helps her?", o: ["Please", "Thanks", "Excuse me", "No"], a: "Thanks" },
+              { q: "What does Mai say at the end of the day?", o: ["Hi", "See you later", "Welcome", "Goodbye"], a: "Goodbye" }
             ],
             tf: [
-              { q: `This is unit ${i}.`, a: "T" },
-              { q: "English is boring.", a: "F" },
-              { q: "They practice once a year.", a: "F" },
-              { q: "The teacher is mean.", a: "F" },
-              { q: "The speaker can speak well.", a: "T" }
+              { q: "Mai is seven years old.", a: "F" },
+              { q: "Mai says “Hello” to her teacher every day.", a: "T" },
+              { q: "Her teacher says, “How are you?”", a: "T" },
+              { q: "Mai says “Sorry” when someone helps her.", a: "F" },
+              { q: "Mai smiles and says “Bye” to everyone.", a: "T" }
             ]
           }
-        };
-        // Ghi đè tiêu đề dựa trên danh sách bài đã có ở các bước trước để giữ tính nhất quán
-        const titles = ["", "Hello", "Our Names", "Our School", "Classroom Items", "My Hobbies", "Colors", "Family Members", "My House", "Our Bodies", "Pets", "Toys", "Jobs", "Food and Drink", "Daily Routines", "Activities", "Numbers", "Weather", "Transportation", "In the Park", "At the Zoo"];
-        baseUnit.title = titles[i];
-        UNITS_DATA.push(baseUnit);
+        },
+        {
+          id: 2, title: "Our Names", icon: "🆔",
+          reading: [
+            { en: "Hello!", vi: "Xin chào!" },
+            { en: "My name is Anna.", vi: "Tên mình là Anna." },
+            { en: "What is your name?", vi: "Tên bạn là gì?" },
+            { en: "Your name is Ben? Nice to meet you!", vi: "Tên bạn là Ben à? Rất vui được gặp bạn!" },
+            { en: "You are my new friend.", vi: "Bạn là người bạn mới của mình." },
+            { en: "I like your name.", vi: "Mình thích tên của bạn." },
+            { en: "My name is short and easy.", vi: "Tên của mình ngắn và dễ nhớ." },
+            { en: "Let’s play together!", vi: "Hãy cùng chơi với nhau nào!" }
+          ],
+          exercises: {
+            fill: [
+              { q: "My name is (1) ______.", a: "Anna" },
+              { q: "Your name is (2) ______? Nice to meet you!", a: "Ben" },
+              { q: "You are my new (3) ______.", a: "friend" },
+              { q: "I like your (4) ______.", a: "name" },
+              { q: "Let’s play (5) ______!", a: "together" }
+            ],
+            mc: [
+              { q: "What is the girl’s name?", o: ["Anna", "Mary", "Sue", "Lily"], a: "Anna" },
+              { q: "Who is the new friend?", o: ["Tom", "John", "Ben", "Bill"], a: "Ben" },
+              { q: "What does Anna say to Ben?", o: ["Let’s read together!", "Nice to meet you!", "How are you?", "Goodbye!"], a: "Nice to meet you!" },
+              { q: "What does Anna say about her name?", o: ["It is funny", "It is long", "It is short and easy", "It is hard"], a: "It is short and easy" },
+              { q: "What does Anna want to do at the end?", o: ["Sing a song", "Play together", "Say goodbye", "Go home"], a: "Play together" }
+            ],
+            tf: [
+              { q: "Anna asks, “What is your name?”", a: "T" },
+              { q: "Ben is not a new friend.", a: "F" },
+              { q: "Anna likes Ben’s name.", a: "T" },
+              { q: "Anna’s name is long and difficult.", a: "F" },
+              { q: "Anna wants to play with her friend.", a: "T" }
+            ]
+          }
+        },
+        {
+          id: 3, title: "Our Friends", icon: "👫",
+          reading: [
+            { en: "This is my friend, Tony.", vi: "Đây là bạn của mình, Tony." },
+            { en: "That is my friend, Linda.", vi: "Kia là bạn của mình, Linda." },
+            { en: "This is a cat. That is a dog.", vi: "Đây là một con mèo. Kia là một con chó." },
+            { en: "Yes, they are nice.", vi: "Đúng thế, chúng rất ngoan." },
+            { en: "No, they are not bad.", vi: "Không, chúng không hư đâu." },
+            { en: "This is our school.", vi: "Đây là trường của chúng mình." },
+            { en: "These are our friends.", vi: "Đây là những người bạn của chúng mình." },
+            { en: "We play and laugh together.", vi: "Chúng mình cùng chơi và cười vui vẻ." }
+          ],
+          exercises: {
+            fill: [
+              { q: "This is my friend, (1) ______.", a: "Tony" },
+              { q: "That is my friend, (2) ______.", a: "Linda" },
+              { q: "This is a cat. That is a (3) ______.", a: "dog" },
+              { q: "This is our (4) ______.", a: "school" },
+              { q: "These are our (5) ______.", a: "friends" }
+            ],
+            mc: [
+              { q: "Who is Tony?", o: ["A cat", "A friend", "A dog", "A teacher"], a: "A friend" },
+              { q: "Who is Linda?", o: ["A dog", "A cat", "A friend", "A school"], a: "A friend" },
+              { q: "What animals are mentioned?", o: ["Dog and bird", "Cat and dog", "Cat and fish", "Dog and rabbit"], a: "Cat and dog" },
+              { q: "What do they say about the animals?", o: ["They are big", "They are bad", "They are nice", "They are funny"], a: "They are nice" },
+              { q: "What do they do together?", o: ["Read and write", "Play and laugh", "Run and jump", "Eat and sleep"], a: "Play and laugh" }
+            ],
+            tf: [
+              { q: "Tony is the speaker's friend.", a: "T" },
+              { q: "Linda is a dog.", a: "F" },
+              { q: "The animals are bad.", a: "F" },
+              { q: "This is our school.", a: "T" },
+              { q: "They play and laugh together.", a: "T" }
+            ]
+          }
+        },
+        {
+          id: 4, title: "Our Bodies", icon: "👃",
+          reading: [
+            { en: "This is my face.", vi: "Đây là khuôn mặt của mình." },
+            { en: "I have two eyes, one nose, and one mouth.", vi: "Mình có hai đôi mắt, một cái mũi và một cái miệng." },
+            { en: "I have two ears to listen.", vi: "Mình có hai cái tai để lắng nghe." },
+            { en: "My hair is black and short.", vi: "Tóc của mình màu đen và ngắn." },
+            { en: "These are my hands.", vi: "Đây là đôi bàn tay của mình." },
+            { en: "I can touch things with my hands.", vi: "Mình có thể chạm vào mọi vật bằng đôi tay." },
+            { en: "I open my eyes in the morning.", vi: "Mình mở mắt vào buổi sáng." },
+            { en: "I smile with my mouth.", vi: "Mình mỉm cười bằng cái miệng." }
+          ],
+          exercises: {
+            fill: [
+              { q: "I have two (1) ______, one (2) ______, and one mouth.", a: "eyes" },
+              { q: "I have two (3) ______ to listen.", a: "ears" },
+              { q: "My (4) ______ is black and short.", a: "hair" },
+              { q: "These are my (5) ______.", a: "hands" }
+            ],
+            mc: [
+              { q: "How many eyes does the speaker have?", o: ["One", "Two", "Three", "Four"], a: "Two" },
+              { q: "What color is the speaker’s hair?", o: ["Brown", "Red", "Black", "Blonde"], a: "Black" },
+              { q: "What does the speaker do with hands?", o: ["Eat food", "Draw pictures", "Touch things", "Write names"], a: "Touch things" },
+              { q: "When does the speaker open their eyes?", o: ["At night", "At noon", "In the evening", "In the morning"], a: "In the morning" },
+              { q: "What does the speaker do with their mouth?", o: ["Eat", "Talk", "Smile", "Yawn"], a: "Smile" }
+            ],
+            tf: [
+              { q: "The speaker has three eyes.", a: "F" },
+              { q: "The speaker listens with ears.", a: "T" },
+              { q: "The speaker’s hair is long and red.", a: "F" },
+              { q: "The speaker smiles with the mouth.", a: "T" },
+              { q: "The speaker touches things with feet.", a: "F" }
+            ]
+          }
+        },
+        {
+          id: 5, title: "My Hobbies", icon: "🎨",
+          reading: [
+            { en: "I have many hobbies.", vi: "Mình có nhiều sở thích." },
+            { en: "I like cooking with my mom.", vi: "Mình thích nấu ăn với mẹ." },
+            { en: "My sister loves dancing and singing.", vi: "Em gái mình yêu nhảy múa và ca hát." },
+            { en: "My brother is good at drawing and painting.", vi: "Anh trai mình giỏi vẽ và sơn màu." },
+            { en: "At the weekend, we go walking in the park.", vi: "Vào cuối tuần, chúng mình đi bộ trong công viên." },
+            { en: "Sometimes, we go swimming in the pool.", vi: "Thỉnh thoảng, chúng mình đi bơi ở hồ bơi." },
+            { en: "My dad enjoys running every morning.", vi: "Bố mình thích chạy bộ mỗi sáng." },
+            { en: "We all have fun together!", vi: "Tất cả chúng mình đều vui vẻ bên nhau!" }
+          ],
+          exercises: {
+            fill: [
+              { q: "I like cooking with my (1) ______.", a: "mom" },
+              { q: "My sister loves (2) ______ and singing.", a: "dancing" },
+              { q: "My brother is good at (3) ______ and painting.", a: "drawing" },
+              { q: "At the weekend, we go (4) ______ in the park.", a: "walking" },
+              { q: "My dad enjoys (5) ______ every morning.", a: "running" }
+            ],
+            mc: [
+              { q: "Who does the speaker cook with?", o: ["Dad", "Sister", "Brother", "Mom"], a: "Mom" },
+              { q: "What does the sister love?", o: ["Drawing and painting", "Singing and cooking", "Dancing and singing", "Swimming and reading"], a: "Dancing and singing" },
+              { q: "What is the brother good at?", o: ["Walking and running", "Drawing and painting", "Cooking and singing", "Sleeping and swimming"], a: "Drawing and painting" },
+              { q: "Where do they go walking?", o: ["At the mall", "In the pool", "At home", "In the park"], a: "In the park" },
+              { q: "What does the dad enjoy doing?", o: ["Cooking at night", "Running every morning", "Singing every day", "Swimming in the sea"], a: "Running every morning" }
+            ],
+            tf: [
+              { q: "The speaker likes cooking with dad.", a: "F" },
+              { q: "The sister loves singing and dancing.", a: "T" },
+              { q: "The brother is good at drawing.", a: "T" },
+              { q: "The family goes swimming every evening.", a: "F" },
+              { q: "The speaker’s family has fun together.", a: "T" }
+            ]
+          }
+        },
+        {
+          id: 6, title: "My School", icon: "🏫",
+          reading: [
+            { en: "This is my school.", vi: "Đây là trường của mình." },
+            { en: "It is big and nice.", vi: "Nó to và đẹp." },
+            { en: "I study in the classroom with my friends.", vi: "Mình học trong lớp cùng với các bạn." },
+            { en: "We read books in the library.", vi: "Chúng mình đọc sách trong thư viện." },
+            { en: "We draw pictures in the art room.", vi: "Chúng mình vẽ tranh trong phòng mỹ thuật." },
+            { en: "In the music room, we sing songs.", vi: "Trong phòng âm nhạc, chúng mình hát các bài hát." },
+            { en: "We play games in the playground.", vi: "Chúng mình chơi trò chơi ở sân chơi." },
+            { en: "Sometimes, we do sports in the gym.", vi: "Thỉnh thoảng, chúng mình tập thể thao ở nhà thi đấu." }
+          ],
+          exercises: {
+            fill: [
+              { q: "We read books in the (1) ______.", a: "library" },
+              { q: "We draw pictures in the (2) ______ room.", a: "art" },
+              { q: "In the (3) ______ room, we sing songs.", a: "music" },
+              { q: "We play games in the (4) ______.", a: "playground" },
+              { q: "Sometimes, we do sports in the (5) ______.", a: "gym" }
+            ],
+            mc: [
+              { q: "Where does the speaker study with friends?", o: ["A. In the gym", "B. In the classroom", "C. In the playground", "D. At home"], a: "B. In the classroom" },
+              { q: "What do students do in the library?", o: ["A. Draw pictures", "B. Sing songs", "C. Play games", "D. Read books"], a: "D. Read books" },
+              { q: "Where do they draw pictures?", o: ["A. Art room", "B. Music room", "C. Gym", "D. Library"], a: "A. Art room" },
+              { q: "What do they do in the playground?", o: ["A. Sing songs", "B. Read books", "C. Play games", "D. Draw pictures"], a: "C. Play games" },
+              { q: "Where do they sometimes do sports?", o: ["A. In the library", "B. In the classroom", "C. In the art room", "D. In the gym"], a: "D. In the gym" }
+            ],
+            tf: [
+              { q: "The school is small and old.", a: "F" },
+              { q: "They read books in the library.", a: "T" },
+              { q: "The art room is for singing songs.", a: "F" },
+              { q: "Students play games in the playground.", a: "T" },
+              { q: "They do sports in the music room.", a: "F" }
+            ]
+          }
+        },
+        {
+          id: 7, title: "Classroom Instructions", icon: "📢",
+          reading: [
+            { en: "In my English class, we do many things.", vi: "Trong lớp tiếng Anh, chúng mình làm nhiều việc." },
+            { en: "The teacher says, 'Open your book!' and we read together.", vi: "Cô giáo nói, 'Mở sách ra!' và chúng mình cùng đọc." },
+            { en: "Then she says, 'Close your book!'", vi: "Sau đó cô nói, 'Đóng sách lại!'" },
+            { en: "When we start the lesson, we stand up and say, 'Hello!'", vi: "Khi bắt đầu bài học, chúng mình đứng dậy và nói 'Xin chào!'" },
+            { en: "Then we sit down and listen.", vi: "Sau đó chúng mình ngồi xuống và lắng nghe." },
+            { en: "If we want to speak, we raise our hands.", vi: "Nếu muốn nói, chúng mình giơ tay lên." },
+            { en: "Sometimes, the teacher says, 'Come in!' to our friends.", vi: "Thỉnh thoảng, cô giáo nói 'Vào đi!' với các bạn." },
+            { en: "At the end of the class, we go out quietly.", vi: "Kết thúc tiết học, chúng mình ra ngoài một cách yên lặng." },
+            { en: "I like learning English!", vi: "Mình thích học tiếng Anh!" }
+          ],
+          exercises: {
+            fill: [
+              { q: "The teacher says, '(1) ______ your book!'", a: "Open" },
+              { q: "Then she says, '(2) ______ your book!'", a: "Close" },
+              { q: "When we start the lesson, we (3) ______ up and say 'Hello!'", a: "stand" },
+              { q: "If we want to speak, we (4) ______ our hands.", a: "raise" },
+              { q: "Sometimes, the teacher says, '(5) ______ in!'", a: "Come" },
+              { q: "At the end of the class, we go out (6) ______.", a: "quietly" }
+            ],
+            mc: [
+              { q: "Nối: Start the lesson -> ?", o: ["A. Sit down and listen", "B. Raise our hands", "C. Say 'Hello!'", "D. Read together"], a: "C. Say 'Hello!'" },
+              { q: "Nối: Want to speak -> ?", o: ["A. Raise our hands", "B. Sit down", "C. Say 'Hello!'", "D. Go out"], a: "A. Raise our hands" },
+              { q: "Nối: Read the book -> ?", o: ["A. Say Hello", "B. Read together", "C. Listen", "D. Go out"], a: "B. Read together" },
+              { q: "Nối: End of the class -> ?", o: ["A. Raise hands", "B. Sit down", "C. Read together", "D. Go out quietly"], a: "D. Go out quietly" }
+            ],
+            tf: [
+              { q: "The teacher says 'Close your eyes!'", a: "F" },
+              { q: "When the lesson starts, students say 'Hello!'", a: "T" },
+              { q: "Students raise their legs to speak.", a: "F" },
+              { q: "Sometimes, the teacher says 'Come in!'", a: "T" },
+              { q: "At the end of the class, students go out quietly.", a: "T" },
+              { q: "The teacher tells them to jump and run.", a: "F" }
+            ]
+          }
+        },
+        {
+          id: 8, title: "My School Things", icon: "🎒",
+          reading: [
+            { en: "This is my school bag.", vi: "Đây là cặp sách của mình." },
+            { en: "It is big and blue.", vi: "Nó to và có màu xanh dương." },
+            { en: "In my bag, I have a pencil case.", vi: "Trong cặp, mình có một hộp bút." },
+            { en: "In the pencil case, there is a pencil, a pen, and an eraser.", vi: "Trong hộp bút có bút chì, bút mực và cục tẩy." },
+            { en: "I also have a ruler and a notebook.", vi: "Mình còn có thước kẻ và một quyển vở." },
+            { en: "My book is red and has pictures.", vi: "Quyển sách của mình màu đỏ và có tranh." },
+            { en: "I take my school bag to school every day.", vi: "Mình mang cặp đi học mỗi ngày." },
+            { en: "I love my school things!", vi: "Mình yêu đồ dùng học tập của mình!" }
+          ],
+          exercises: {
+            fill: [
+              { q: "This is my school (1) ______.", a: "bag" },
+              { q: "It is big and (2) ______.", a: "blue" },
+              { q: "In my bag, I have a (3) ______ case.", a: "pencil" },
+              { q: "In the pencil case, there is a pencil, a pen, and an (4) ______.", a: "eraser" },
+              { q: "I also have a ruler and a (5) ______.", a: "notebook" },
+              { q: "My book is (6) ______ and has pictures.", a: "red" },
+              { q: "I take my school bag to (7) ______ every day.", a: "school" },
+              { q: "I love my school (8) ______!", a: "things" }
+            ],
+            mc: [
+              { q: "What color is the school bag?", o: ["Blue", "Red", "Yellow", "Green"], a: "Blue" },
+              { q: "What color is the book?", o: ["Blue", "Red", "Yellow", "Green"], a: "Red" },
+              { q: "Where are the pencil and pen?", o: ["In the bag", "In the pencil case", "On the table", "At home"], a: "In the pencil case" }
+            ],
+            tf: [
+              { q: "The school bag is small and yellow.", a: "F" },
+              { q: "There is a pen and a pencil in the pencil case.", a: "T" },
+              { q: "There is a ruler and a notebook.", a: "T" },
+              { q: "The book has no pictures.", a: "F" },
+              { q: "The student takes the bag to school every day.", a: "T" }
+            ]
+          }
+        },
+        {
+          id: 9, title: "Colours", icon: "🌈",
+          reading: [
+            { en: "I like colours.", vi: "Mình thích màu sắc." },
+            { en: "My school bag is blue and my pencil case is green.", vi: "Cặp mình màu xanh dương và hộp bút màu xanh lá." },
+            { en: "I have a red book and a yellow ruler.", vi: "Mình có sách đỏ và thước kẻ vàng." },
+            { en: "My eraser is white and my pen is black.", vi: "Tẩy mình màu trắng và bút màu đen." },
+            { en: "I have a brown teddy bear at home.", vi: "Mình có gấu bông nâu ở nhà." },
+            { en: "My sister likes orange and pink.", vi: "Em gái mình thích màu cam và hồng." },
+            { en: "We draw and colour pictures every day.", vi: "Chúng mình vẽ và tô màu tranh mỗi ngày." },
+            { en: "Colours make me happy!", vi: "Màu sắc làm mình hạnh phúc!" }
+          ],
+          exercises: {
+            fill: [
+              { q: "My school bag is (1) ______.", a: "blue" },
+              { q: "My pencil case is (2) ______.", a: "green" },
+              { q: "I have a (3) ______ book.", a: "red" },
+              { q: "My ruler is (4) ______.", a: "yellow" }
+            ],
+            mc: [
+              { q: "What color is the teddy bear?", o: ["Brown", "Pink", "Orange", "White"], a: "Brown" },
+              { q: "What color does the sister like?", o: ["Orange and pink", "Green and yellow", "Red and blue", "White and black"], a: "Orange and pink" },
+              { q: "Sắp xếp: bag / blue / is / My / school", o: ["My school bag is blue", "Blue is my school bag", "My school is blue bag"], a: "My school bag is blue" }
+            ],
+            tf: [
+              { q: "The pencil case is blue.", a: "F" },
+              { q: "The eraser is white.", a: "T" },
+              { q: "The pen is pink.", a: "F" },
+              { q: "The teddy bear is brown.", a: "T" },
+              { q: "My sister likes green and red.", a: "F" }
+            ]
+          }
+        },
+        {
+          id: 10, title: "Breaktime Activities", icon: "⚽",
+          reading: [
+            { en: "I love playing games with my friends.", vi: "Mình yêu việc chơi trò chơi cùng các bạn." },
+            { en: "At school, I play football and play table tennis with my classmates.", vi: "Ở trường, mình chơi bóng đá và bóng bàn cùng bạn cùng lớp." },
+            { en: "On Saturdays, I play badminton with my sister.", vi: "Vào thứ Bảy, mình chơi cầu lông cùng em gái." },
+            { en: "Sometimes, I play volleyball or basketball at the park.", vi: "Thỉnh thoảng, mình chơi bóng chuyền hoặc bóng rổ ở công viên." },
+            { en: "At home, I like to play chess with my dad.", vi: "Ở nhà, mình thích chơi cờ vua với bố." },
+            { en: "I also play word puzzles on my tablet.", vi: "Mình cũng chơi giải đố chữ trên máy tính bảng." },
+            { en: "In the evening, I chat with my friends online.", vi: "Vào buổi tối, mình trò chuyện trực tuyến với các bạn." },
+            { en: "Playing games makes me happy!", vi: "Chơi trò chơi làm mình hạnh phúc!" }
+          ],
+          exercises: {
+            fill: [
+              { q: "At school, I play (1) ______.", a: "football" },
+              { q: "On (2) ______, I play badminton with my sister.", a: "Saturdays" },
+              { q: "At home, I like to play (3) ______ with my dad.", a: "chess" }
+            ],
+            mc: [
+              { q: "What game does the writer play with his dad?", o: ["a. Football", "b. Chess", "c. Basketball", "d. Badminton"], a: "b. Chess" },
+              { q: "When does he play badminton with his sister?", o: ["a. On Sundays", "b. On Mondays", "c. On Saturdays", "d. On Fridays"], a: "c. On Saturdays" },
+              { q: "Where does he play volleyball or basketball?", o: ["a. At school", "b. At the park", "c. At home", "d. In the gym"], a: "b. At the park" },
+              { q: "What kind of puzzles does he play on his tablet?", o: ["a. Word", "b. Number", "c. Jigsaw", "d. Math"], a: "a. Word" }
+            ],
+            tf: [
+              { q: "The writer plays table tennis at school.", a: "T" },
+              { q: "He plays badminton with his sister on Sundays.", a: "F" },
+              { q: "Sometimes, he plays volleyball at the park.", a: "T" },
+              { q: "At home, he plays chess with his grandfather.", a: "F" },
+              { q: "He chats with his friends online in the evening.", a: "T" }
+            ]
+          }
+        }
+      ];
+
+      // Tự động tạo Unit 11-20 còn lại làm placeholder
+      const PLACEHOLDER_TOPICS = ["Jobs", "My House", "My Rooms", "My Pets", "My Toys", "Food and Drink", "Weather", "Transportation", "Daily Routines", "At the Zoo"];
+      const PLACEHOLDER_ICONS = ["👮", "🏠", "🛋️", "🐈", "🧸", "🥤", "☁️", "🚲", "⏰", "🐘"];
+      
+      const ALL_UNITS = [...CORE_UNITS];
+      for (let i = 0; i < 10; i++) {
+        const id = i + 11;
+        ALL_UNITS.push({
+          id: id,
+          title: PLACEHOLDER_TOPICS[i],
+          icon: PLACEHOLDER_ICONS[i],
+          reading: [
+            { en: `Welcome to Unit ${id} about ${PLACEHOLDER_TOPICS[i]}.`, vi: `Chào mừng đến Bài ${id} về ${PLACEHOLDER_TOPICS[i]}.` },
+            { en: "English is a great language to learn.", vi: "Tiếng Anh là một ngôn ngữ tuyệt vời để học." },
+            { en: "Let's read and practice more!", vi: "Hãy cùng đọc và thực hành nhiều hơn nữa!" }
+          ],
+          exercises: {
+            fill: [{ q: `This is Unit (1) ______.`, a: id.toString() }],
+            mc: [{ q: `Is learning English fun?`, o: ["Yes", "No", "Maybe", "Never"], a: "Yes" }],
+            tf: [{ q: `Unit ${id} is about ${PLACEHOLDER_TOPICS[i]}.`, a: "T" }]
+          }
+        });
       }
 
-      // --- ỨNG DỤNG CHÍNH ---
+      // --- ỨNG DỤNG ---
       const App = () => {
         const [name, setName] = useState('');
         const [mode, setMode] = useState('LANDING'); 
@@ -197,47 +473,35 @@
 
         useEffect(() => {
           const loadVoices = () => {
-            const availableVoices = synth.getVoices().filter(v => v.lang.startsWith('en'));
-            setVoices(availableVoices);
-            if (availableVoices.length > 0 && !selectedVoice) {
-              // Ưu tiên chọn giọng Google US English nếu có
-              const googleVoice = availableVoices.find(v => v.name.includes('Google US English'));
-              setSelectedVoice(googleVoice || availableVoices[0]);
+            const allVoices = synth.getVoices().filter(v => v.lang.startsWith('en'));
+            setVoices(allVoices);
+            if (allVoices.length > 0 && !selectedVoice) {
+              const pref = allVoices.find(v => v.name.includes('Google US English') || v.name.includes('Samantha') || v.name.includes('English (United States)'));
+              setSelectedVoice(pref || allVoices[0]);
             }
           };
           loadVoices();
-          if (synth.onvoiceschanged !== undefined) {
-            synth.onvoiceschanged = loadVoices;
-          }
+          if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = loadVoices;
+          
+          const saved = localStorage.getItem('eng_kids_save_v2');
+          if (saved) setProgress(JSON.parse(saved));
         }, [selectedVoice]);
 
         const handleStart = (n) => {
-          if(n.trim()) { 
-            setName(n); 
-            setMode('LIST'); 
-            const saved = localStorage.getItem('english_kids_progress');
-            if (saved) setProgress(JSON.parse(saved));
+          if (n.trim()) {
+            setName(n);
+            setMode('LIST');
           }
-        };
-
-        const configureUtterance = (text) => {
-          const utterance = new SpeechSynthesisUtterance(text);
-          utterance.lang = 'en-US';
-          utterance.rate = speed;
-          if (selectedVoice) utterance.voice = selectedVoice;
-          return utterance;
         };
 
         const handleSpeak = (idx) => {
           synth.cancel();
-          const utterance = configureUtterance(currentUnit.reading[idx].en);
-          utterance.onstart = () => { 
-            setCurrentLine(idx); 
-            setIsReading(true); 
-          };
-          utterance.onend = () => { 
-            setIsReading(false); 
-          };
+          const utterance = new SpeechSynthesisUtterance(currentUnit.reading[idx].en);
+          utterance.lang = 'en-US';
+          utterance.rate = speed;
+          if (selectedVoice) utterance.voice = selectedVoice;
+          utterance.onstart = () => { setCurrentLine(idx); setIsReading(true); };
+          utterance.onend = () => { setIsReading(false); };
           synth.speak(utterance);
         };
 
@@ -250,15 +514,12 @@
               setCurrentLine(-1); 
               return; 
             }
-            const utterance = configureUtterance(currentUnit.reading[idx].en);
-            utterance.onstart = () => { 
-              setCurrentLine(idx); 
-              setIsReading(true); 
-            };
-            utterance.onend = () => { 
-              idx++; 
-              playNext(); 
-            };
+            const utterance = new SpeechSynthesisUtterance(currentUnit.reading[idx].en);
+            utterance.lang = 'en-US';
+            utterance.rate = speed;
+            if (selectedVoice) utterance.voice = selectedVoice;
+            utterance.onstart = () => { setCurrentLine(idx); setIsReading(true); };
+            utterance.onend = () => { idx++; playNext(); };
             synth.speak(utterance);
           };
           playNext();
@@ -266,90 +527,65 @@
 
         const handleSubmit = () => {
           const u = currentUnit;
-          const allQs = [...u.exercises.fill, ...u.exercises.mc, ...u.exercises.tf];
+          const allQsCount = u.exercises.fill.length + u.exercises.mc.length + u.exercises.tf.length;
           let correct = 0;
-          
-          u.exercises.fill.forEach((q, i) => { 
-            if(answers[`f-${i}`]?.toLowerCase().trim() === q.a.toLowerCase()) correct++; 
-          });
-          u.exercises.mc.forEach((q, i) => { 
-            if(answers[`m-${i}`] === q.a) correct++; 
-          });
-          u.exercises.tf.forEach((q, i) => { 
-            if(answers[`t-${i}`] === q.a) correct++; 
-          });
+          u.exercises.fill.forEach((q, i) => { if(answers[`f-${i}`]?.toLowerCase().trim() === q.a.toLowerCase()) correct++; });
+          u.exercises.mc.forEach((q, i) => { if(answers[`m-${i}`] === q.a) correct++; });
+          u.exercises.tf.forEach((q, i) => { if(answers[`t-${i}`] === q.a) correct++; });
 
-          const score = Math.round((correct / allQs.length) * 100);
+          const score = Math.round((correct / (allQsCount || 1)) * 100);
           setFinalScore(score);
-          
           const newProgress = { ...progress, [u.id]: Math.max(progress[u.id] || 0, score) };
           setProgress(newProgress);
-          localStorage.setItem('english_kids_progress', JSON.stringify(newProgress));
-          
+          localStorage.setItem('eng_kids_save_v2', JSON.stringify(newProgress));
           setMode('SUMMARY');
-          window.scrollTo(0, 0);
+          window.scrollTo(0,0);
         };
 
-        // --- VIEWS ---
-
         if (mode === 'LANDING') return (
-          <div className="min-h-screen flex items-center justify-center p-6 bg-blue-100">
-            <div className="bg-white p-12 rounded-[50px] shadow-2xl w-full max-w-lg text-center transform transition-all hover:scale-105 border-b-[15px] border-blue-200">
-              <div className="text-8xl mb-8 floating-anim">🦁</div>
-              <h1 className="text-5xl font-black text-blue-600 mb-6 drop-shadow-sm uppercase tracking-tight">English Fun</h1>
-              <p className="text-gray-500 mb-10 text-xl font-medium">Học tiếng Anh thật vui cùng 20 bài học thú vị!</p>
+          <div className="min-h-screen flex items-center justify-center p-6 bg-gradient-to-br from-blue-400 to-indigo-500">
+            <div className="bg-white p-12 rounded-[60px] shadow-2xl w-full max-w-lg text-center border-b-[20px] border-blue-100">
+              <div className="text-9xl mb-8 floating-anim">🦄</div>
+              <h1 className="text-6xl font-black text-blue-600 mb-4 tracking-tighter uppercase">English Fun</h1>
+              <p className="text-gray-400 mb-10 text-xl font-bold">Học Tiếng Anh Lớp 3 & 4 Cực Vui!</p>
               <input 
                 type="text" 
                 placeholder="Tên của em là gì?" 
-                className="w-full p-6 text-2xl border-4 border-blue-50 rounded-3xl mb-6 focus:border-blue-400 outline-none transition-all text-center font-bold text-blue-700 placeholder-blue-200"
+                className="w-full p-8 text-3xl border-4 border-blue-50 rounded-[35px] mb-8 focus:border-blue-400 outline-none text-center font-bold text-blue-700 placeholder-blue-200 shadow-inner"
                 onKeyDown={e => e.key === 'Enter' && handleStart(e.target.value)}
                 autoFocus
               />
-              <button 
-                onClick={() => handleStart(document.querySelector('input').value)}
-                className="w-full bg-blue-500 hover:bg-blue-600 text-white font-black py-6 rounded-3xl text-3xl shadow-xl btn-pop transition-all hover:shadow-2xl"
-              >
-                Bắt đầu ngay! 🚀
-              </button>
+              <button onClick={() => handleStart(document.querySelector('input').value)} className="w-full bg-blue-500 hover:bg-blue-600 text-white font-black py-8 rounded-[35px] text-4xl shadow-xl btn-pop border-b-[10px] border-blue-700">Vào Học Ngay 🚀</button>
             </div>
           </div>
         );
 
         if (mode === 'LIST') return (
-          <div className="max-w-5xl mx-auto p-4 py-12">
-            <header className="flex flex-col md:flex-row justify-between items-center mb-12 gap-6 bg-white p-8 rounded-[40px] shadow-sm border-b-8 border-blue-50">
+          <div className="max-w-6xl mx-auto p-4 py-12">
+            <header className="flex flex-col md:flex-row justify-between items-center mb-16 gap-8 bg-white p-10 rounded-[50px] shadow-lg border-b-[10px] border-blue-50">
               <div className="text-center md:text-left">
-                <h2 className="text-4xl font-black text-blue-700">Chào {name}! 👋</h2>
-                <p className="text-blue-400 font-bold text-xl">Hôm nay em muốn khám phá Unit nào?</p>
+                <h2 className="text-5xl font-black text-blue-700">Chào {name}! 👋</h2>
+                <p className="text-blue-400 font-bold text-2xl">Em muốn khám phá bài nào hôm nay?</p>
               </div>
-              <div className="flex items-center gap-4 bg-blue-50 px-8 py-4 rounded-full border-2 border-blue-100">
-                <span className="text-2xl">🏆</span>
-                <span className="font-black text-2xl text-blue-600">
-                  {Object.keys(progress).length}/20 Units
-                </span>
+              <div className="flex items-center gap-6 bg-blue-50 px-10 py-5 rounded-full border-4 border-blue-100 shadow-inner">
+                <span className="text-5xl">🏅</span>
+                <span className="font-black text-3xl text-blue-600">{Object.keys(progress).length}/20 Units</span>
               </div>
             </header>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {UNITS_DATA.map(unit => (
-                <button 
-                  key={unit.id}
-                  onClick={() => { setCurrentUnit(unit); setMode('READ'); setAnswers({}); }}
-                  className="bg-white p-8 rounded-[40px] shadow-md border-b-[8px] border-transparent hover:border-blue-400 hover:shadow-2xl transition-all text-left flex flex-col group relative overflow-hidden active:scale-95"
-                >
-                  <div className="flex items-center mb-4">
-                    <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center font-black text-3xl group-hover:bg-blue-500 group-hover:text-white transition-colors shadow-inner">
-                      {unit.id}
-                    </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
+              {ALL_UNITS.map(unit => (
+                <button key={unit.id} onClick={() => { setCurrentUnit(unit); setMode('READ'); setAnswers({}); }} className="bg-white p-8 rounded-[45px] shadow-lg border-b-[10px] border-transparent hover:border-blue-400 hover:shadow-2xl transition-all text-left flex flex-col group relative overflow-hidden active:scale-95">
+                  <div className="flex items-center mb-6">
+                    <div className="w-20 h-20 bg-blue-100 text-blue-600 rounded-3xl flex items-center justify-center text-5xl group-hover:bg-blue-500 group-hover:text-white transition-all shadow-inner">{unit.icon}</div>
                     <div className="ml-5">
-                      <div className="text-xl font-black text-gray-800">Unit {unit.id}</div>
-                      <div className="text-blue-400 font-bold">{unit.title}</div>
+                      <div className="text-2xl font-black text-gray-800">Unit {unit.id}</div>
+                      <div className="text-blue-400 font-bold text-lg">{unit.title}</div>
                     </div>
                   </div>
-                  <div className="w-full bg-gray-100 h-4 rounded-full overflow-hidden mt-auto">
-                    <div className="h-full bg-green-400 transition-all duration-700 ease-out" style={{ width: `${progress[unit.id] || 0}%` }} />
+                  <div className="w-full bg-gray-100 h-5 rounded-full overflow-hidden mt-auto shadow-inner">
+                    <div className="h-full bg-green-400 transition-all duration-1000" style={{ width: `${progress[unit.id] || 0}%` }} />
                   </div>
-                  <div className="mt-2 text-right font-black text-green-500 text-sm">{progress[unit.id] || 0}%</div>
-                  {progress[unit.id] === 100 && <div className="absolute top-4 right-4 text-3xl animate-bounce">⭐</div>}
+                  <div className="mt-2 text-right font-black text-green-500">{progress[unit.id] || 0}%</div>
                 </button>
               ))}
             </div>
@@ -357,207 +593,123 @@
         );
 
         if (mode === 'READ') return (
-          <div className="max-w-4xl mx-auto p-4 py-8">
-            <div className="flex flex-col md:flex-row items-center justify-between mb-10 gap-4">
-              <button 
-                onClick={() => { synth.cancel(); setMode('LIST'); }} 
-                className="bg-white px-8 py-3 rounded-full font-black text-blue-600 shadow-lg hover:shadow-xl transition-all btn-pop flex items-center gap-2 w-full md:w-auto justify-center"
-              >
-                <span>⬅️</span> Danh sách bài
-              </button>
-              
-              <div className="flex flex-wrap gap-4 items-center justify-center w-full md:w-auto">
-                <div className="flex bg-white p-2 rounded-3xl shadow-lg border-2 border-blue-50">
-                  <button 
-                    onClick={() => setSpeed(1.0)} 
-                    className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl transition-all ${speed===1.0?'bg-blue-500 text-white shadow-lg scale-110':'bg-transparent text-gray-300'}`}
-                    title="Tốc độ bình thường"
-                  >🏃</button>
-                  <button 
-                    onClick={() => setSpeed(0.5)} 
-                    className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl transition-all ${speed===0.5?'bg-blue-500 text-white shadow-lg scale-110':'bg-transparent text-gray-300'}`}
-                    title="Tốc độ rùa chậm"
-                  >🐢</button>
+          <div className="max-w-5xl mx-auto p-4 py-8">
+            <div className="flex flex-col lg:flex-row items-center justify-between mb-10 gap-6">
+              <button onClick={() => { synth.cancel(); setMode('LIST'); }} className="bg-white px-10 py-4 rounded-full font-black text-blue-600 shadow-lg btn-pop flex items-center gap-3 text-2xl w-full lg:w-auto justify-center"><span>⬅️</span> Bài Khác</button>
+              <div className="flex flex-wrap gap-4 items-center bg-white p-3 rounded-[35px] shadow-lg border-4 border-blue-50">
+                <div className="flex border-r-4 border-blue-50 pr-4 mr-4 gap-2">
+                  <button onClick={() => setSpeed(1.0)} className={`w-14 h-14 rounded-2xl flex items-center justify-center text-3xl transition-all ${speed===1.0?'bg-blue-500 text-white shadow-lg scale-110':'text-gray-300'}`}>🏃</button>
+                  <button onClick={() => setSpeed(0.5)} className={`w-14 h-14 rounded-2xl flex items-center justify-center text-3xl transition-all ${speed===0.5?'bg-blue-500 text-white shadow-lg scale-110':'text-gray-300'}`}>🐢</button>
                 </div>
-                
-                <div className="relative">
-                  <select 
-                    className="bg-white border-2 border-blue-50 rounded-full px-6 py-3 font-bold text-blue-600 shadow-lg outline-none cursor-pointer pr-10 min-w-[200px]"
-                    value={selectedVoice ? selectedVoice.name : ''}
-                    onChange={(e) => {
-                      const v = voices.find(v => v.name === e.target.value);
-                      setSelectedVoice(v);
-                    }}
-                  >
-                    {voices.map(v => (
-                      <option key={v.name} value={v.name}>{v.name.split(' (')[0]}</option>
-                    ))}
-                  </select>
-                </div>
+                <select className="bg-blue-50 border-2 border-blue-100 rounded-[25px] px-8 py-3 font-black text-blue-600 outline-none cursor-pointer text-xl min-w-[200px]" value={selectedVoice?.name} onChange={(e) => setSelectedVoice(voices.find(v => v.name === e.target.value))}>
+                  {voices.map(v => <option key={v.name} value={v.name}>{v.name.split(' (')[0]}</option>)}
+                </select>
               </div>
             </div>
 
-            <div className="bg-white rounded-[50px] shadow-2xl overflow-hidden mb-10 border-b-[15px] border-blue-50">
-              <div className="bg-gradient-to-r from-blue-500 to-blue-600 p-10 text-white text-center relative overflow-hidden">
-                <div className="absolute top-0 right-0 p-4 opacity-20 text-6xl">📖</div>
-                <h2 className="text-5xl font-black mb-3 drop-shadow-md">Unit {currentUnit.id}</h2>
-                <p className="text-2xl font-bold opacity-90">{currentUnit.title}</p>
+            <div className="bg-white rounded-[60px] shadow-2xl overflow-hidden mb-12 border-b-[20px] border-blue-50">
+              <div className="bg-gradient-to-r from-blue-500 to-indigo-500 p-12 text-white text-center relative overflow-hidden">
+                <h2 className="text-7xl font-black mb-2 tracking-tight">Unit {currentUnit.id}</h2>
+                <p className="text-4xl font-bold opacity-90 italic uppercase">{currentUnit.title}</p>
+                <div className="absolute top-0 right-0 p-8 opacity-20 text-9xl">{currentUnit.icon}</div>
               </div>
-              <div className="p-10 space-y-8 max-h-[600px] overflow-y-auto custom-scroll">
+              <div className="p-10 space-y-10 max-h-[750px] overflow-y-auto custom-scroll">
                 {currentUnit.reading.map((line, idx) => (
-                  <div 
-                    key={idx} 
-                    className={`p-8 cursor-pointer transition-all border-l-[10px] rounded-r-3xl ${currentLine === idx ? 'karaoke-active border-blue-500' : 'border-transparent hover:bg-blue-50'}`}
-                    onClick={() => handleSpeak(idx)}
-                  >
-                    <p className="text-4xl font-bold mb-3">{line.en}</p>
-                    <p className="text-blue-300 font-bold italic text-xl">{line.vi}</p>
+                  <div key={idx} className={`p-8 cursor-pointer transition-all border-l-[15px] rounded-r-[40px] ${currentLine === idx ? 'karaoke-active border-blue-500' : 'border-transparent hover:bg-blue-50/50'}`} onClick={() => handleSpeak(idx)}>
+                    <div className="flex items-center gap-6 mb-4">
+                      <div className="bg-blue-100 text-blue-600 p-4 rounded-full shadow-sm">🔊</div>
+                      <p className="text-4xl font-black leading-tight text-gray-800">{line.en}</p>
+                    </div>
+                    <p className="text-blue-400 font-bold italic text-2xl ml-20">{line.vi}</p>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-              <button 
-                onClick={isReading ? () => { synth.cancel(); setIsReading(false); } : handleSpeakAll}
-                className={`py-8 rounded-[35px] font-black text-3xl shadow-xl btn-pop flex items-center justify-center gap-4 transition-all ${isReading ? 'bg-red-500 text-white' : 'bg-green-500 text-white hover:bg-green-600'}`}
-              >
-                {isReading ? '⏹ Dừng lại' : '🔊 Nghe cả bài'}
-              </button>
-              <button 
-                onClick={() => { synth.cancel(); setMode('EXERCISE'); }}
-                className="bg-orange-400 hover:bg-orange-500 text-white font-black py-8 rounded-[35px] text-3xl shadow-xl btn-pop transition-all"
-              >
-                📝 Làm bài tập
-              </button>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+              <button onClick={isReading ? () => { synth.cancel(); setIsReading(false); } : handleSpeakAll} className={`py-12 rounded-[45px] font-black text-4xl shadow-2xl btn-pop flex items-center justify-center gap-6 ${isReading ? 'bg-red-500 text-white' : 'bg-green-500 text-white border-b-[12px] border-green-700'}`}>{isReading ? '⏹ Dừng Lại' : '🔊 Nghe Cả Bài'}</button>
+              <button onClick={() => { synth.cancel(); setMode('EXERCISE'); }} className="bg-orange-400 hover:bg-orange-500 text-white font-black py-12 rounded-[45px] text-4xl shadow-2xl btn-pop border-b-[12px] border-orange-700">📝 Làm Bài Tập</button>
             </div>
           </div>
         );
 
         if (mode === 'EXERCISE') return (
-          <div className="max-w-4xl mx-auto p-4 py-12 pb-40">
-            <button onClick={() => setMode('READ')} className="mb-10 font-black text-blue-500 flex items-center gap-3 text-2xl hover:translate-x-[-5px] transition-transform">
-              ⬅️ Xem lại bài đọc
-            </button>
+          <div className="max-w-5xl mx-auto p-4 py-12 pb-60">
+            <button onClick={() => setMode('READ')} className="mb-12 font-black text-blue-500 flex items-center gap-4 text-3xl hover:-translate-x-2 transition-transform uppercase"><span>⬅️</span> Quay Lại Bài Đọc</button>
             
-            <div className="space-y-12">
-              <div className="bg-white p-10 rounded-[50px] shadow-lg border-b-[10px] border-orange-50">
-                <h3 className="text-orange-500 font-black text-3xl mb-8 flex items-center gap-3">
-                  <span className="bg-orange-100 p-2 rounded-2xl">✏️</span> Bài 1: Điền từ (5 câu)
-                </h3>
-                {currentUnit.exercises.fill.map((q, i) => (
-                  <div key={i} className="mb-10 p-6 bg-orange-50/20 rounded-3xl">
-                    <p className="text-3xl font-bold mb-5 text-gray-700">{i+1}. {q.q}</p>
-                    <input 
-                      type="text" 
-                      className="w-full p-6 border-4 border-orange-50 rounded-[25px] focus:border-orange-400 outline-none font-black text-2xl text-orange-700 shadow-inner text-center"
-                      onChange={e => setAnswers({...answers, [`f-${i}`]: e.target.value})}
-                      placeholder="Nhập câu trả lời..."
-                      value={answers[`f-${i}`] || ''}
-                    />
-                  </div>
-                ))}
-              </div>
-
-              <div className="bg-white p-10 rounded-[50px] shadow-lg border-b-[10px] border-purple-50">
-                <h3 className="text-purple-500 font-black text-3xl mb-8 flex items-center gap-3">
-                  <span className="bg-purple-100 p-2 rounded-2xl">🎯</span> Bài 2: Chọn đáp án đúng (5 câu)
-                </h3>
-                {currentUnit.exercises.mc.map((q, i) => (
-                  <div key={i} className="mb-12 p-6 bg-purple-50/20 rounded-3xl">
-                    <p className="text-3xl font-bold mb-6 text-gray-700">{i+1}. {q.q}</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {q.o.map(opt => (
-                        <button 
-                          key={opt}
-                          onClick={() => setAnswers({...answers, [`m-${i}`]: opt})}
-                          className={`p-6 rounded-[30px] font-black text-2xl border-4 transition-all btn-pop ${answers[`m-${i}`] === opt ? 'bg-purple-500 border-purple-600 text-white shadow-xl scale-105' : 'bg-white border-purple-50 text-purple-600 hover:bg-purple-50'}`}
-                        >
-                          {opt}
-                        </button>
-                      ))}
+            <div className="space-y-16">
+              {currentUnit.exercises.fill.length > 0 && (
+                <div className="bg-white p-12 rounded-[60px] shadow-xl border-b-[15px] border-orange-100">
+                  <h3 className="text-orange-500 font-black text-5xl mb-12 flex items-center gap-5"><span className="bg-orange-100 p-6 rounded-3xl">✏️</span> Bài 1: Điền Từ</h3>
+                  {currentUnit.exercises.fill.map((q, i) => (
+                    <div key={i} className="mb-12 p-8 bg-orange-50/30 rounded-[40px] border-2 border-orange-100">
+                      <p className="text-3xl font-bold mb-8 text-gray-700 leading-relaxed">{i+1}. {q.q}</p>
+                      <input type="text" className="w-full p-8 border-4 border-orange-100 rounded-[35px] focus:border-orange-400 outline-none font-black text-4xl text-orange-700 text-center shadow-inner" onChange={e => setAnswers({...answers, [`f-${i}`]: e.target.value})} placeholder="..." value={answers[`f-${i}`] || ''} />
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
 
-              <div className="bg-white p-10 rounded-[50px] shadow-lg border-b-[10px] border-green-50">
-                <h3 className="text-green-500 font-black text-3xl mb-8 flex items-center gap-3">
-                  <span className="bg-green-100 p-2 rounded-2xl">✅</span> Bài 3: Đúng hay Sai? (5 câu)
-                </h3>
-                {currentUnit.exercises.tf.map((q, i) => (
-                  <div key={i} className="flex flex-col md:flex-row items-center justify-between mb-8 p-8 bg-green-50/30 rounded-3xl">
-                    <p className="text-3xl font-bold flex-1 mb-6 md:mb-0 text-gray-700">{i+1}. {q.q}</p>
-                    <div className="flex gap-6">
-                      <button 
-                        onClick={() => setAnswers({...answers, [`t-${i}`]: 'T'})}
-                        className={`w-20 h-20 rounded-full font-black text-3xl border-4 transition-all btn-pop flex items-center justify-center ${answers[`t-${i}`] === 'T' ? 'bg-green-500 border-green-600 text-white shadow-xl' : 'bg-white border-green-50 text-green-500'}`}
-                      >T</button>
-                      <button 
-                        onClick={() => setAnswers({...answers, [`t-${i}`]: 'F'})}
-                        className={`w-20 h-20 rounded-full font-black text-3xl border-4 transition-all btn-pop flex items-center justify-center ${answers[`t-${i}`] === 'F' ? 'bg-red-500 border-red-600 text-white shadow-xl' : 'bg-white border-red-50 text-red-500'}`}
-                      >F</button>
+              {currentUnit.exercises.mc.length > 0 && (
+                <div className="bg-white p-12 rounded-[60px] shadow-xl border-b-[15px] border-purple-100">
+                  <h3 className="text-purple-500 font-black text-5xl mb-12 flex items-center gap-5"><span className="bg-purple-100 p-6 rounded-3xl">🎯</span> Bài 2: Trắc Nghiệm</h3>
+                  {currentUnit.exercises.mc.map((q, i) => (
+                    <div key={i} className="mb-12 p-8 bg-purple-50/30 rounded-[40px] border-2 border-purple-100">
+                      <p className="text-3xl font-bold mb-10 text-gray-700 leading-snug">{i+1}. {q.q}</p>
+                      <div className="grid grid-cols-1 gap-6">
+                        {q.o.map(opt => (
+                          <button key={opt} onClick={() => setAnswers({...answers, [`m-${i}`]: opt})} className={`p-8 rounded-[35px] font-black text-3xl border-4 text-left transition-all btn-pop ${answers[`m-${i}`] === opt ? 'bg-purple-500 border-purple-700 text-white shadow-2xl scale-[1.02]' : 'bg-white border-purple-100 text-purple-600 hover:bg-purple-100'}`}>{opt}</button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
+
+              {currentUnit.exercises.tf.length > 0 && (
+                <div className="bg-white p-12 rounded-[60px] shadow-xl border-b-[15px] border-green-100">
+                  <h3 className="text-green-500 font-black text-5xl mb-12 flex items-center gap-5"><span className="bg-green-100 p-6 rounded-3xl">✅</span> Bài 3: Đúng hay Sai?</h3>
+                  {currentUnit.exercises.tf.map((q, i) => (
+                    <div key={i} className="flex flex-col md:flex-row items-center justify-between mb-10 p-10 bg-green-50/40 rounded-[45px] border-2 border-green-100">
+                      <p className="text-3xl font-bold flex-1 mb-8 md:mb-0 text-gray-700 leading-relaxed">{i+1}. {q.q}</p>
+                      <div className="flex gap-12">
+                        <button onClick={() => setAnswers({...answers, [`t-${i}`]: 'T'})} className={`w-28 h-28 rounded-full font-black text-5xl border-4 transition-all flex items-center justify-center btn-pop ${answers[`t-${i}`] === 'T' ? 'bg-green-500 border-green-700 text-white shadow-2xl' : 'bg-white border-green-100 text-green-500'}`}>T</button>
+                        <button onClick={() => setAnswers({...answers, [`t-${i}`]: 'F'})} className={`w-28 h-28 rounded-full font-black text-5xl border-4 transition-all flex items-center justify-center btn-pop ${answers[`t-${i}`] === 'F' ? 'bg-red-500 border-red-700 text-white shadow-2xl' : 'bg-white border-red-100 text-red-500'}`}>F</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
-            <div className="fixed bottom-0 left-0 right-0 p-8 bg-white/95 backdrop-blur-xl border-t-4 border-blue-50 flex justify-center z-50">
-              <button 
-                onClick={handleSubmit}
-                className="w-full max-w-3xl bg-blue-600 hover:bg-blue-700 text-white font-black py-7 rounded-[35px] text-4xl shadow-2xl btn-pop border-b-[8px] border-blue-800"
-              >
-                Nộp Bài Ngay! ✅
-              </button>
+            <div className="fixed bottom-0 left-0 right-0 p-10 bg-white/90 backdrop-blur-xl border-t-8 border-blue-50 flex justify-center z-50">
+              <button onClick={handleSubmit} className="w-full max-w-4xl bg-blue-600 hover:bg-blue-700 text-white font-black py-10 rounded-[45px] text-5xl shadow-2xl btn-pop border-b-[15px] border-blue-900 transition-all uppercase">Nộp Bài Ngay! 🏆</button>
             </div>
           </div>
         );
 
         if (mode === 'SUMMARY') return (
           <div className="min-h-screen flex items-center justify-center p-6 bg-blue-50">
-            <div className="bg-white p-16 rounded-[60px] shadow-2xl w-full max-w-2xl text-center border-b-[20px] border-blue-100 relative overflow-hidden">
-              <div className="mb-12 relative inline-block">
-                <svg className="w-64 h-64 transform -rotate-90">
-                  <circle cx="128" cy="128" r="115" fill="none" stroke="#f1f5f9" strokeWidth="26" />
-                  <circle 
-                    cx="128" 
-                    cy="128" 
-                    r="115" 
-                    fill="none" 
-                    stroke={finalScore >= 80 ? '#4ade80' : (finalScore >= 50 ? '#fbbf24' : '#f87171')} 
-                    strokeWidth="26" 
-                    strokeDasharray={722.5} 
-                    strokeDashoffset={722.5 - (722.5 * finalScore) / 100} 
-                    strokeLinecap="round" 
-                    className="transition-all duration-1000 ease-out" 
-                  />
+            <div className="bg-white p-16 rounded-[70px] shadow-2xl w-full max-w-3xl text-center border-b-[25px] border-blue-100 relative overflow-hidden">
+              <div className="mb-16 relative inline-block">
+                <svg className="w-96 h-96 transform -rotate-90">
+                  <circle cx="192" cy="192" r="175" fill="none" stroke="#f1f5f9" strokeWidth="35" />
+                  <circle cx="192" cy="192" r="175" fill="none" stroke={finalScore >= 80 ? '#4ade80' : (finalScore >= 50 ? '#fbbf24' : '#f87171')} strokeWidth="35" strokeDasharray={1100} strokeDashoffset={1100 - (1100 * finalScore) / 100} strokeLinecap="round" className="transition-all duration-1500 ease-out" />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-7xl font-black text-gray-800">{finalScore}%</span>
-                  <span className="text-xl font-bold text-gray-400 mt-2">ĐIỂM SỐ</span>
+                  <span className="text-9xl font-black text-gray-800 tracking-tighter">{finalScore}%</span>
+                  <span className="text-3xl font-bold text-gray-400 mt-2 uppercase tracking-widest">Điểm Số</span>
                 </div>
               </div>
-              <h2 className="text-5xl font-black mb-6 text-blue-700">Giỏi lắm {name}! 🌟</h2>
-              <p className="text-gray-500 text-2xl mb-12 font-bold leading-relaxed px-10">
-                {finalScore === 100 ? "Xuất sắc! Em là quán quân tiếng Anh hôm nay! 🏆" : 
-                 finalScore >= 80 ? "Rất giỏi! Em đã nắm vững bài học rồi đấy! 🎈" : 
-                 finalScore >= 50 ? "Tốt lắm! Em hãy xem lại bài để được điểm cao hơn nhé! 📖" : 
-                 "Cố gắng lên em nhé! Lần sau chắc chắn sẽ tốt hơn! 💪"}
+              <h2 className="text-7xl font-black mb-8 text-blue-700">Giỏi Lắm {name}! 🌟</h2>
+              <p className="text-gray-400 text-3xl mb-16 font-bold leading-relaxed px-12">
+                {finalScore === 100 ? "Tuyệt vời! Em là cao thủ Tiếng Anh! 🥇🏆" : 
+                 finalScore >= 80 ? "Rất giỏi! Em đã nắm vững bài học này! 🎈✨" : 
+                 "Cố gắng lên nhé! Em có thể làm tốt hơn nữa! 💪⭐"}
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-                <button 
-                  onClick={() => { setAnswers({}); setMode('EXERCISE'); }}
-                  className="bg-yellow-100 text-yellow-600 font-black py-6 rounded-[35px] border-4 border-yellow-200 hover:bg-yellow-200 transition-all text-2xl btn-pop"
-                >
-                  Làm lại 🔄
-                </button>
-                <button 
-                  onClick={() => { setAnswers({}); setMode('LIST'); }}
-                  className="bg-blue-500 text-white font-black py-6 rounded-[35px] shadow-2xl hover:bg-blue-600 transition-all text-2xl btn-pop"
-                >
-                  Bài khác 📚
-                </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
+                <button onClick={() => { setAnswers({}); setMode('EXERCISE'); }} className="bg-yellow-100 text-yellow-600 font-black py-8 rounded-[40px] border-4 border-yellow-200 text-3xl btn-pop shadow-md uppercase">Làm Lại 🔄</button>
+                <button onClick={() => { setAnswers({}); setMode('LIST'); }} className="bg-blue-500 text-white font-black py-8 rounded-[40px] shadow-2xl text-3xl btn-pop border-b-[10px] border-blue-700 uppercase">Bài Khác 📚</button>
               </div>
             </div>
           </div>
